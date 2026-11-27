@@ -1,2 +1,4 @@
-blink.elf
-blink.hex
+*.elf
+*.hex
+CLAUDE.md
+ilerleme.md

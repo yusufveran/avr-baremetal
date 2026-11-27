@@ -37,6 +37,12 @@ Your user needs access to the serial port. On Arch the device belongs to the
 sudo usermod -aG uucp $USER   # then log out and log back in
 ```
 
+### Editor setup (optional)
+
+The repository includes a `.clangd` file so that editors using clangd (for
+example VS Code with the clangd extension) find the AVR headers and treat the
+code as ATmega328P code. It only affects the editor, not the build.
+
 ## Usage
 
 Each project has its own `Makefile`:
@@ -58,6 +64,7 @@ make flash PORT=/dev/ttyUSB1
 | Folder | Description | Concepts |
 |---|---|---|
 | [`blink`](blink/) | Blinks the onboard LED (PB5): 2 s on, 2 s off | `DDRx` / `PORTx`, set and clear bit patterns, `_delay_ms`, cross-compiling, Makefile |
+| [`blinkd7`](blinkd7/) | Blinks an external LED on D7 (PD7) through a 220 Ω resistor: 100 ms on, 100 ms off | Moving to another port, LED polarity, current-limiting resistor (Ohm's law, 40 mA pin limit), breadboard |
 
 ## Troubleshooting
 
