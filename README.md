@@ -1,0 +1,76 @@
+# avr-baremetal
+
+Bare metal programming on the ATmega328P: no Arduino IDE, no Arduino library.
+Every peripheral is controlled by writing directly to its registers, using the
+datasheet as the main reference.
+
+This repository is a learning log. Each folder is a small, self-contained project
+that builds on the previous one.
+
+## Hardware
+
+| Part | Details |
+|---|---|
+| Board | Arduino Uno compatible (clone) |
+| MCU | ATmega328P, TQFP-32 package |
+| Clock | 16 MHz external crystal |
+| USB-serial | CH340 (`1a86:7523`) |
+| Bootloader | Optiboot (STK500 v1 protocol, 115200 baud) |
+
+## Requirements
+
+Tested on Arch Linux.
+
+- `avr-gcc`: cross-compiler for AVR (pulls in `avr-binutils`)
+- `avr-libc`: C library and register definitions (`<avr/io.h>`)
+- `avrdude`: uploads the program through the bootloader
+- `make`
+
+```sh
+sudo pacman -S avr-gcc avr-libc avrdude make
+```
+
+Your user needs access to the serial port. On Arch the device belongs to the
+`uucp` group (on Debian/Ubuntu/Mint it is `dialout`):
+
+```sh
+sudo usermod -aG uucp $USER   # then log out and log back in
+```
+
+## Usage
+
+Each project has its own `Makefile`:
+
+```sh
+cd blink
+make flash    # compile, convert to Intel HEX and upload
+make clean    # remove build outputs (.elf, .hex)
+```
+
+Settings such as the port can be overridden from the command line:
+
+```sh
+make flash PORT=/dev/ttyUSB1
+```
+
+## Projects
+
+| Folder | Description | Concepts |
+|---|---|---|
+| [`blink`](blink/) | Blinks the onboard LED (PB5): 2 s on, 2 s off | `DDRx` / `PORTx`, set and clear bit patterns, `_delay_ms`, cross-compiling, Makefile |
+
+## Troubleshooting
+
+- **`/dev/ttyUSB0` does not appear:** check `sudo dmesg -w` while plugging in
+  the board. If the device is detected but no `ttyUSB` is created, make sure the
+  `ch341` module can load: after a kernel update, `uname -r` must match a folder
+  in `/usr/lib/modules`. Rebooting fixes the mismatch.
+- **`Permission denied` on the port:** your user is not in the `uucp` group yet,
+  or you have not logged out since adding it.
+- **`not in sync` from avrdude:** try `-b 57600`; some clones ship with the old
+  bootloader.
+
+## References
+
+- [ATmega328P datasheet](https://www.microchip.com/en-us/product/atmega328p) (Microchip)
+- [avr-libc documentation](https://avrdudes.github.io/avr-libc/)
