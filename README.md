@@ -67,6 +67,7 @@ make flash PORT=/dev/ttyUSB1
 | [`blinkd7`](blinkd7/) | Blinks an external LED on D7 (PD7) through a 220 Ω resistor: 100 ms on, 100 ms off | Moving to another port, LED polarity, current-limiting resistor (Ohm's law, 40 mA pin limit), breadboard |
 | [`button`](button/) | Lights the LED on D7 (PD7) while a push button on D4 (PD4) is pressed. External 10 kΩ pull-up to 5V, button to GND (active low) | Reading inputs with `PINx`, masking with `&`, floating pins, pull-up resistors, clearing bits with `&= ~` |
 | [`button-internal`](button-internal/) | Same as `button`, but uses the ATmega328P's internal pull-up instead of the external 10 kΩ resistor | Internal pull-up (`DDxn = 0`, `PORTxn = 1`), the "Configuring the Pin" table, `PUD` bit in `MCUCR`, source vs sink current, `!` vs `~` |
+| [`button-toggle`](button-toggle/) | Each press of the button on D4 toggles the LED on D7. The button is sampled every 50 ms to ignore contact bounce | Edge detection (keeping the previous reading), toggling an output by writing 1 to `PINx`, button bounce, debouncing with `_delay_ms`, the cost of busy-waiting |
 
 ## Troubleshooting
 
