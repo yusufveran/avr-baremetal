@@ -65,6 +65,7 @@ make flash PORT=/dev/ttyUSB1
 |---|---|---|
 | [`blink`](blink/) | Blinks the onboard LED (PB5): 2 s on, 2 s off | `DDRx` / `PORTx`, set and clear bit patterns, `_delay_ms`, cross-compiling, Makefile |
 | [`blinkd7`](blinkd7/) | Blinks an external LED on D7 (PD7) through a 220 Ω resistor: 100 ms on, 100 ms off | Moving to another port, LED polarity, current-limiting resistor (Ohm's law, 40 mA pin limit), breadboard |
+| [`button`](button/) | Lights the LED on D7 (PD7) while a push button on D4 (PD4) is pressed. External 10 kΩ pull-up to 5V, button to GND (active low) | Reading inputs with `PINx`, masking with `&`, floating pins, pull-up resistors, clearing bits with `&= ~` |
 
 ## Troubleshooting
 
