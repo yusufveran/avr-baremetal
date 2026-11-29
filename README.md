@@ -69,6 +69,7 @@ make flash PORT=/dev/ttyUSB1
 | [`button-internal`](button-internal/) | Same as `button`, but uses the ATmega328P's internal pull-up instead of the external 10 kΩ resistor | Internal pull-up (`DDxn = 0`, `PORTxn = 1`), the "Configuring the Pin" table, `PUD` bit in `MCUCR`, source vs sink current, `!` vs `~` |
 | [`button-toggle`](button-toggle/) | Each press of the button on D4 toggles the LED on D7. The button is sampled every 50 ms to ignore contact bounce | Edge detection (keeping the previous reading), toggling an output by writing 1 to `PINx`, button bounce, debouncing with `_delay_ms`, the cost of busy-waiting |
 | [`timer-blink`](timer-blink/) | Blinks the LED on D7 every second (1 s on, 1 s off) using Timer1 instead of `_delay_ms`. The program polls the compare match flag | 16-bit Timer1, prescaler (`CS12:0`, /1024), CTC mode (`WGM12`, mode 4), `OCR1A` as TOP and the off-by-one (`15624`), `OCF1A` flag in `TIFR1` cleared by writing 1, polling vs. waiting |
+| [`timer-interrupt`](timer-interrupt/) | Same 1 s blink on D7 as `timer-blink`, but the toggle happens in an interrupt service routine and the main loop is empty | Interrupt vector table (vector 12, `TIMER1 COMPA`), `OCIE1A` in `TIMSK1`, global interrupt enable (`I` bit in `SREG`, `sei()`), `ISR(TIMER1_COMPA_vect)` from `<avr/interrupt.h>`, flag cleared automatically by hardware, pending flags (one event kept, not counted) |
 
 ## Troubleshooting
 
