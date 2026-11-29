@@ -25,9 +25,10 @@ Tested on Arch Linux.
 - `avr-libc`: C library and register definitions (`<avr/io.h>`)
 - `avrdude`: uploads the program through the bootloader
 - `make`
+- `picocom`: serial terminal, for projects that talk to the computer (from `uart-tx` on)
 
 ```sh
-sudo pacman -S avr-gcc avr-libc avrdude make
+sudo pacman -S avr-gcc avr-libc avrdude make picocom
 ```
 
 Your user needs access to the serial port. On Arch the device belongs to the
@@ -72,6 +73,7 @@ make flash PORT=/dev/ttyUSB1
 | [`timer-interrupt`](timer-interrupt/) | Same 1 s blink on D7 as `timer-blink`, but the toggle happens in an interrupt service routine and the main loop is empty | Interrupt vector table (vector 12, `TIMER1 COMPA`), `OCIE1A` in `TIMSK1`, global interrupt enable (`I` bit in `SREG`, `sei()`), `ISR(TIMER1_COMPA_vect)` from `<avr/interrupt.h>`, flag cleared automatically by hardware, pending flags (one event kept, not counted) |
 | [`isr-volatile`](isr-volatile/) | The Timer1 interrupt increments a counter every second; `main` waits until it reaches 5 and then turns on the LED on D7. Without `volatile` the LED never turns on | Sharing a variable between an ISR and `main`, how `-Os` keeps a value in a register and never rereads it, `volatile`, `uint8_t` vs. `int` (fixed width, single-instruction access on an 8-bit CPU), reading the compiler's output with `avr-objdump -d` |
 | [`isr-counter`](isr-counter/) | Toggles the LED on D7 every 3 s (3 s on, 3 s off) while the timer interrupt still fires every second. The ISR only counts seconds; `main` toggles the LED and resets the counter | Longer periods by counting interrupts instead of changing `OCR1A`, splitting work between the ISR and `main`, a `volatile` counter written by both, checking a condition that a fast loop sees thousands of times per second |
+| [`uart-tx`](uart-tx/) | Sends the letter `A` to the computer once per second over the USB serial port (9600 baud, 8N1). View it with `picocom -b 9600 /dev/ttyUSB0` | Asynchronous serial (no clock line), baud rate formula and `UBRR0 = 103`, baud error (0.2% at 9600 vs. -3.5% at 115200), frame format (start bit, 8 data bits, no parity, 1 stop bit) and `UCSZ0` defaults, `TXEN0` in `UCSR0B`, waiting for `UDRE0` in `UCSR0A` before writing `UDR0`, what a baud mismatch looks like |
 
 ## Troubleshooting
 
@@ -81,6 +83,8 @@ make flash PORT=/dev/ttyUSB1
   in `/usr/lib/modules`. Rebooting fixes the mismatch.
 - **`Permission denied` on the port:** your user is not in the `uucp` group yet,
   or you have not logged out since adding it.
+- **`make flash` fails while `picocom` is open:** only one program can use the
+  serial port at a time. Quit picocom (`Ctrl+A`, then `Ctrl+X`) before flashing.
 - **`not in sync` from avrdude:** try `-b 57600`; some clones ship with the old
   bootloader.
 
